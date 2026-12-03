@@ -1,0 +1,87 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Archive, ArchiveRestore, CalendarDays, Copy, Pause, Play, Plus, Trash2 } from 'lucide-react'
+import { Badge, ConfirmDialog, EmptyState, PageHeader } from '../components/ui'
+import { formatDate, WEEKDAYS } from '../lib/utils'
+import { deletePlan, duplicatePlan, savePlan, setPlanStatus } from '../store/actions'
+import { useStore } from '../store/store'
+import { uid } from '../lib/utils'
+
+const STATUS = { active: ['good', 'Active'], paused: ['neutral', 'Paused'], archived: ['warn', 'Archived'] }
+
+export default function Plans() {
+  const { state, run } = useStore()
+  const navigate = useNavigate()
+  const [removing, setRemoving] = useState(null)
+  const [showArchived, setShowArchived] = useState(false)
+  const order = { active: 0, paused: 1, archived: 2 }
+  const archived = state.plans.filter((p) => p.status === 'archived').length
+  const list = state.plans.filter((p) => showArchived || p.status !== 'archived').sort((a, b) => order[a.status] - order[b.status])
+
+  const createBlank = () => {
+    const now = new Date().toISOString()
+    const { goal, duration, equipment, experience } = state.profile
+    const plan = {
+      id: uid(), name: 'My custom plan', status: 'paused', createdAt: now, updatedAt: now, notes: [],
+      config: { goal, duration, equipment: [...equipment], experience, split: 'custom', days: 1, targets: [] },
+      days: [{ id: uid(), weekday: 0, template: 'custom', name: 'Workout A', items: [], finisher: null }],
+    }
+    run(savePlan, plan)
+    navigate(`/plan/${plan.id}`)
+  }
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Programming"
+        title="My Training Plan"
+        subtitle="Save several plans. One is active and drives your dashboard."
+        actions={
+          <>
+            <button type="button" className="btn btn-ghost" onClick={createBlank}><Plus size={16} /> Blank plan</button>
+            <Link to="/plan/new" className="btn btn-primary"><CalendarDays size={16} /> Generate plan</Link>
+          </>
+        }
+      />
+      {!list.length ? (
+        <EmptyState icon={CalendarDays} title="No plans to show" text="Generate a weekly schedule from your profile, or build one by hand." action={<Link to="/plan/new" className="btn btn-primary">Generate a plan</Link>} />
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {list.map((p) => (
+            <li key={p.id} className={`card flex flex-col gap-3 ${p.status === 'active' ? '!border-accent/50' : ''}`}>
+              <Link to={`/plan/${p.id}`} className="block">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-semibold">{p.name}</h2>
+                  <Badge tone={STATUS[p.status][0]}>{STATUS[p.status][1]}</Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted">Updated {formatDate(p.updatedAt)} · {p.days.length} days · {p.config.duration} min</p>
+                <p className="mt-2 text-sm text-muted">{p.days.map((d) => `${WEEKDAYS[d.weekday].slice(0, 3)} ${d.name}`).join(' · ') || 'No days yet'}</p>
+              </Link>
+              <div className="mt-auto flex flex-wrap gap-2">
+                <Link to={`/plan/${p.id}`} className="btn btn-primary btn-sm">Open</Link>
+                {p.status === 'active' ? (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(setPlanStatus, p.id, 'paused')}><Pause size={14} /> Pause</button>
+                ) : p.status === 'paused' ? (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(setPlanStatus, p.id, 'active')}><Play size={14} /> Activate</button>
+                ) : null}
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(duplicatePlan, p.id)}><Copy size={14} /> Duplicate</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(setPlanStatus, p.id, p.status === 'archived' ? 'paused' : 'archived')}>
+                  {p.status === 'archived' ? <><ArchiveRestore size={14} /> Restore</> : <><Archive size={14} /> Archive</>}
+                </button>
+                <button type="button" className="btn btn-danger btn-sm ml-auto" onClick={() => setRemoving(p)} aria-label={`Delete ${p.name}`}><Trash2 size={14} /></button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {archived > 0 && (
+        <button type="button" className="mt-4 text-sm text-muted underline" onClick={() => setShowArchived((v) => !v)}>
+          {showArchived ? 'Hide' : 'Show'} archived ({archived})
+        </button>
+      )}
+      {removing && (
+        <ConfirmDialog danger title="Delete plan?" message={`"${removing.name}" will be removed permanently. Your workout history is kept.`} confirmLabel="Delete plan" onConfirm={() => run(deletePlan, removing.id)} onClose={() => setRemoving(null)} />
+      )}
+    </div>
+  )
+}

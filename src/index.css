@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #0a0d13;
+  --surface: #121722;
+  --raised: #1b2231;
+  --line: #28314480;
+  --ink: #eef2f8;
+  --muted: #94a0b5;
+  --accent: #b4f13c;
+  --accent-ink: #101705;
+  --accent-text: #b4f13c;
+  --muscle-idle: #55607a;
+  --stage: radial-gradient(circle at 50% 30%, #222a3d, #0d111a 75%);
+  color-scheme: dark;
+}
+
+:root.light {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --raised: #eaeef4;
+  --line: #d5dce8;
+  --ink: #111827;
+  --muted: #59657a;
+  --accent: #a6e22e;
+  --accent-ink: #142000;
+  --accent-text: #3f6f00;
+  --muscle-idle: #aab4c6;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --font-sans: Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+}
+
+/* The demonstration stage stays dark in both themes so muscle colours read consistently. */
+@utility bg-stage {
+  background: radial-gradient(circle at 50% 30%, #252e44, #0d111a 78%);
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface p-4 sm:p-5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition select-none disabled:opacity-40; }
+  .btn-primary { @apply bg-accent text-accent-ink hover:brightness-105 active:brightness-95; }
+  .btn-ghost { @apply border border-line bg-raised/60 text-ink hover:bg-raised; }
+  .btn-danger { @apply border border-rose-500/40 text-rose-500 hover:bg-rose-500/10; }
+  .btn-sm { @apply rounded-lg px-2.5 py-1.5 text-xs; }
+  .icon-btn { @apply grid size-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-raised hover:text-ink disabled:opacity-30; }
+  .field { @apply w-full rounded-xl border border-line bg-raised px-3 py-2.5 text-sm text-ink; }
+  .label { @apply mb-1.5 block text-xs font-medium text-muted; }
+  .h2 { @apply text-base font-semibold tracking-tight; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-widest text-accent-text; }
+}
+
+input[type='number'] { appearance: textfield; }
+input[type='number']::-webkit-inner-spin-button { appearance: none; }
