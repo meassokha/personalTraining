@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { EXERCISES, PATTERNS } from '../data/exercises'
 import { MUSCLE_GROUPS, MUSCLES } from '../data/muscles'
 import { isUsable } from '../engine/availability'
+import { useT } from '../i18n/i18n'
 import { Toggle } from './ui'
 
 export const INITIAL_FILTERS = { query: '', group: '', pattern: '', mine: true }
@@ -18,24 +19,25 @@ export function filterExercises({ query, group, pattern, mine }, profile) {
 }
 
 export function ExerciseFilters({ filters, onChange }) {
+  const t = useT()
   const set = (patch) => onChange({ ...filters, ...patch })
   return (
     <div className="space-y-2">
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
         <div className="relative">
           <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-          <input className="field !pl-9" placeholder="Search exercises or muscles" aria-label="Search exercises" value={filters.query} onChange={(e) => set({ query: e.target.value })} />
+          <input className="field !pl-9" placeholder={t('Search exercises or muscles')} aria-label={t('Search exercises')} value={filters.query} onChange={(e) => set({ query: e.target.value })} />
         </div>
-        <select className="field" aria-label="Muscle group" value={filters.group} onChange={(e) => set({ group: e.target.value })}>
-          <option value="">All muscle groups</option>
-          {MUSCLE_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+        <select className="field" aria-label={t('Muscle group')} value={filters.group} onChange={(e) => set({ group: e.target.value })}>
+          <option value="">{t('All muscle groups')}</option>
+          {MUSCLE_GROUPS.map((g) => <option key={g.id} value={g.id}>{t(g.name)}</option>)}
         </select>
-        <select className="field" aria-label="Movement pattern" value={filters.pattern} onChange={(e) => set({ pattern: e.target.value })}>
-          <option value="">All movements</option>
-          {Object.values(PATTERNS).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        <select className="field" aria-label={t('Movement pattern')} value={filters.pattern} onChange={(e) => set({ pattern: e.target.value })}>
+          <option value="">{t('All movements')}</option>
+          {Object.values(PATTERNS).map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}
         </select>
       </div>
-      <Toggle checked={filters.mine} onChange={(mine) => set({ mine })} label="Only what I can do" hint="Matches my equipment and restrictions" />
+      <Toggle checked={filters.mine} onChange={(mine) => set({ mine })} label={t('Only what I can do')} hint={t('Matches my equipment and restrictions')} />
     </div>
   )
 }

@@ -30,8 +30,16 @@ export const dateKey = (date) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+const LOCALES = { en: 'en-GB', km: 'km-KH', zh: 'zh-CN' }
+let locale = LOCALES.en
+/** Dates follow the app language. Set once from the store when the language changes. */
+export const setLocale = (language) => {
+  locale = LOCALES[language] ?? LOCALES.en
+}
+export const currentLocale = () => locale
+
 export const formatDate = (date, opts = { weekday: 'short', day: 'numeric', month: 'short' }) =>
-  new Date(date).toLocaleDateString('en-GB', opts)
+  new Date(date).toLocaleDateString(locale, opts)
 
 export const formatClock = (seconds) => {
   const s = Math.max(0, Math.round(seconds))

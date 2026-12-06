@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, RefreshCw } from 'lucide-react'
 import { getExercise } from '../data/exercises'
 import { muscleShort } from '../data/muscles'
+import { useT } from '../i18n/i18n'
 import { findAlternatives } from '../engine/substitution'
 import { useStore } from '../store/store'
 import { ExerciseDemo } from '../visuals/ExerciseDemo'
@@ -11,6 +12,7 @@ import { Badge, Modal } from './ui'
 const PAGE = 3
 
 function Alternative({ result, onPick, pickLabel }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const { exercise, similarity, reasons, caution } = result
   return (
@@ -19,24 +21,24 @@ function Alternative({ result, onPick, pickLabel }) {
         <Thumb exercise={exercise} className="size-20" />
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold">{exercise.name}</h3>
-            <Badge tone={similarity >= 80 ? 'good' : similarity >= 60 ? 'accent' : 'warn'}>{similarity}% match</Badge>
-            {caution && <Badge tone="warn">Use caution</Badge>}
+            <h3 className="font-semibold">{t(exercise.name)}</h3>
+            <Badge tone={similarity >= 80 ? 'good' : similarity >= 60 ? 'accent' : 'warn'}>{similarity}% {t('match')}</Badge>
+            {caution && <Badge tone="warn">{t('Use caution')}</Badge>}
           </div>
           <p className="text-xs text-muted">
-            <b className="text-ink">Primary:</b> {exercise.primary.map(muscleShort).join(', ')}
-            {exercise.secondary.length > 0 && <> · <b className="text-ink">Secondary:</b> {exercise.secondary.map(muscleShort).join(', ')}</>}
+            <b className="text-ink">{t('Primary')}:</b> {exercise.primary.map((m) => t(muscleShort(m))).join(', ')}
+            {exercise.secondary.length > 0 && <> · <b className="text-ink">{t('Secondary')}:</b> {exercise.secondary.map((m) => t(muscleShort(m))).join(', ')}</>}
           </p>
           <EquipmentBadges exercise={exercise} />
         </div>
       </div>
       <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-muted">
-        {reasons.map((r) => <li key={r}>{r}</li>)}
+        {reasons.map((r) => <li key={r}>{t(r)}</li>)}
       </ul>
       {open && <div className="mt-3"><ExerciseDemo exercise={exercise} compact /></div>}
       <div className="mt-3 flex gap-2">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} Demo
+          {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {t('Demo')}
         </button>
         <button type="button" className="btn btn-primary btn-sm flex-1" onClick={() => onPick(exercise.id)}>{pickLabel}</button>
       </div>
@@ -44,8 +46,9 @@ function Alternative({ result, onPick, pickLabel }) {
   )
 }
 
-export function ReplaceDialog({ exerciseId, excludeIds, onPick, onClose, note, pickLabel = 'Use this exercise', children }) {
+export function ReplaceDialog({ exerciseId, excludeIds, onPick, onClose, note, pickLabel, children }) {
   const { state } = useStore()
+  const t = useT()
   const { equipment, restrictions, experience } = state.profile
   const original = getExercise(exerciseId)
   const [page, setPage] = useState(0)
@@ -59,28 +62,28 @@ export function ReplaceDialog({ exerciseId, excludeIds, onPick, onClose, note, p
   return (
     <Modal
       wide
-      title={`Replace ${original.name}`}
+      title={`${t('Replace')} ${t(original.name)}`}
       onClose={onClose}
       footer={
         <>
-          <span className="mr-auto self-center text-xs text-muted">{results.length ? `Options ${page * PAGE + 1}–${page * PAGE + shown.length} of ${results.length}` : 'No options'}</span>
+          <span className="mr-auto self-center text-xs text-muted">{results.length ? t('Options {a}–{b} of {n}', { a: page * PAGE + 1, b: page * PAGE + shown.length, n: results.length }) : t('No options')}</span>
           <button type="button" className="btn btn-ghost" disabled={pages < 2} onClick={() => setPage((p) => (p + 1) % pages)}>
-            <RefreshCw size={15} /> {page + 1 === pages && pages > 1 ? 'Back to best matches' : 'Show other options'}
+            <RefreshCw size={15} /> {page + 1 === pages && pages > 1 ? t('Back to best matches') : t('Show other options')}
           </button>
         </>
       }
     >
       <p className="mb-3 text-sm text-muted">
-        Ranked by shared primary muscles, movement pattern, training role and difficulty, using only your equipment. {note ?? 'Only this exercise changes.'}
+        {t('Ranked by shared primary muscles, movement pattern, training role and difficulty, using only your equipment.')} {note ?? t('Only this exercise changes.')}
       </p>
       {children}
       {shown.length ? (
         <ul className="space-y-3">
-          {shown.map((r) => <Alternative key={r.exercise.id} result={r} onPick={onPick} pickLabel={pickLabel} />)}
+          {shown.map((r) => <Alternative key={r.exercise.id} result={r} onPick={onPick} pickLabel={pickLabel ?? t('Use this exercise')} />)}
         </ul>
       ) : (
         <p className="rounded-xl bg-raised p-4 text-sm">
-          No equivalent exercise works with your current equipment and restrictions. Check your equipment in My Profile, or remove this exercise from the plan.
+          {t('No equivalent exercise works with your current equipment and restrictions. Check your equipment in My Profile, or remove this exercise from the plan.')}
         </p>
       )}
     </Modal>

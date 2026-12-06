@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Minus, Plus, X } from 'lucide-react'
+import { useT } from '../i18n/i18n'
 import { clamp, cx } from '../lib/utils'
 
 export function PageHeader({ eyebrow, title, subtitle, actions }) {
@@ -186,6 +187,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 999, label }
 }
 
 export function Modal({ title, onClose, children, footer, wide = false }) {
+  const t = useT()
   const ref = useRef(null)
   const close = useRef(onClose)
   close.current = onClose
@@ -210,7 +212,7 @@ export function Modal({ title, onClose, children, footer, wide = false }) {
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={cx('flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-line bg-surface outline-none sm:rounded-3xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <h2 className="min-w-0 truncate text-lg font-semibold">{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Close')}><X size={18} /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5">{footer}</div>}
@@ -220,15 +222,16 @@ export function Modal({ title, onClose, children, footer, wide = false }) {
   )
 }
 
-export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', danger = false, onConfirm, onClose, children }) {
+export function ConfirmDialog({ title, message, confirmLabel, danger = false, onConfirm, onClose, children }) {
+  const t = useT()
   return (
     <Modal
       title={title}
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button type="button" className={cx('btn', danger ? 'bg-rose-600 text-white' : 'btn-primary')} onClick={() => { onConfirm(); onClose() }}>{confirmLabel}</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>{t('Cancel')}</button>
+          <button type="button" className={cx('btn', danger ? 'bg-rose-600 text-white' : 'btn-primary')} onClick={() => { onConfirm(); onClose() }}>{confirmLabel ?? t('Confirm')}</button>
         </>
       }
     >

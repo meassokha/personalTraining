@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, CalendarDays, Dumbbell, LayoutDashboard, LineChart, Menu, Moon, Play, Settings, Sun, UserRound } from 'lucide-react'
+import { BookOpen, CalendarDays, CreditCard, Dumbbell, LayoutDashboard, LineChart, Menu, Moon, Play, Settings, ShieldCheck, Sun, UserRound } from 'lucide-react'
+import { useAccount, useSyncStatus } from '../account/account'
+import { useT } from '../i18n/i18n'
+import { paintTelegram, webApp } from '../lib/telegram'
 import { updateSettings } from '../store/actions'
 import { useStore } from '../store/store'
 import { cx } from '../lib/utils'
+import { LanguageSwitch } from './LanguageSwitch'
 import { Modal, Notice } from './ui'
 
 const NAV = [
@@ -14,17 +18,46 @@ const NAV = [
   { to: '/progress', label: 'Progress', short: 'Progress', icon: LineChart },
   { to: '/profile', label: 'My Profile', short: 'Profile', icon: UserRound },
   { to: '/settings', label: 'Settings', short: 'Settings', icon: Settings },
+  { to: '/subscribe', label: 'Subscription', short: 'Subscribe', icon: CreditCard, account: true },
 ]
 const TABS = ['/', '/plan', '/workout', '/progress']
+const TRIAL_WARNING_DAYS = 5
+
+const SYNC_PROBLEMS = {
+  offline: { title: 'Not saved online yet', text: 'Your changes are kept on this device and will upload when the connection returns.' },
+  conflict: { title: 'Updated on another device', text: 'Reload to get the latest data. Recent changes made here were not saved.', reload: true },
+  too_large: { title: 'Your history is too large to save', text: 'Please contact support.' },
+  signed_out: { title: 'Sign-in expired', text: 'Close the app and open it again from the bot to save your changes.' },
+}
 
 export function Layout() {
   const { state, run, saveFailed } = useStore()
+  const t = useT()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [more, setMore] = useState(false)
   const live = state.activeSession
   const inWorkout = pathname === '/workout' && live
   const light = state.settings.theme === 'light'
+  const account = useAccount()
+  const sync = SYNC_PROBLEMS[useSyncStatus()]
+  const problem = sync && { title: t(sync.title), text: t(sync.text) }
+  const nav = NAV.filter((n) => account || !n.account)
+
+  useEffect(() => paintTelegram(light), [light])
+
+  useEffect(() => {
+    if (!webApp?.isVersionAtLeast('6.1')) return undefined
+    if (pathname === '/') {
+      webApp.BackButton.hide()
+      return undefined
+    }
+    // Opened straight on an inner page (from a bot button) there is nothing to go back to.
+    const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))
+    webApp.BackButton.onClick(back)
+    webApp.BackButton.show()
+    return () => webApp.BackButton.offClick(back)
+  }, [pathname, navigate])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -32,7 +65,7 @@ export function Layout() {
   }, [pathname])
 
   const themeButton = (
-    <button type="button" className="icon-btn" onClick={() => run(updateSettings, { theme: light ? 'dark' : 'light' })} aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}>
+    <button type="button" className="icon-btn" onClick={() => run(updateSettings, { theme: light ? 'dark' : 'light' })} aria-label={light ? t('Switch to dark mode') : t('Switch to light mode')}>
       {light ? <Moon size={18} /> : <Sun size={18} />}
     </button>
   )
@@ -45,28 +78,44 @@ export function Layout() {
           <p className="text-sm leading-tight font-bold">My Resistance<br />Coach</p>
         </div>
         <nav className="space-y-1">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {nav.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-accent/15 text-ink' : 'text-muted hover:bg-raised hover:text-ink')}>
-              {({ isActive }) => (<><Icon size={18} className={isActive ? 'text-accent-text' : ''} />{label}</>)}
+              {({ isActive }) => (<><Icon size={18} className={isActive ? 'text-accent-text' : ''} />{t(label)}</>)}
             </NavLink>
           ))}
+          {account?.isAdmin && (
+            <a href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition hover:bg-raised hover:text-ink"><ShieldCheck size={18} />{t('Admin panel')}</a>
+          )}
         </nav>
-        <div className="mt-auto flex items-center justify-between px-2 text-xs text-muted">Theme {themeButton}</div>
+        <div className="mt-auto flex items-center justify-between px-2 text-xs text-muted">{t('Theme')} {themeButton}</div>
       </aside>
 
       {!inWorkout && (
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5 lg:hidden">
           <span className="flex items-center gap-2 text-sm font-bold"><Dumbbell size={18} className="text-accent-text" /> My Resistance Coach</span>
-          {themeButton}
+          <div className="flex items-center gap-1"><LanguageSwitch />{themeButton}</div>
         </div>
       )}
 
       <main className={cx('mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8', inWorkout ? 'pb-8' : 'pb-28 lg:pb-8')}>
-        {saveFailed && <div className="mb-4"><Notice tone="bad" title="Changes are not being saved">Browser storage is unavailable or full. Export a backup from Settings.</Notice></div>}
+        <div className="mb-4 flex justify-end max-lg:hidden"><LanguageSwitch /></div>
+        {saveFailed && <div className="mb-4"><Notice tone="bad" title={t('Changes are not being saved')}>{t('Browser storage is unavailable or full. Export a backup from Settings.')}</Notice></div>}
         {live && pathname !== '/workout' && (
           <div className="mb-4">
-            <Notice tone="accent" title={`Workout in progress: ${live.name}`} action={<button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/workout')}><Play size={14} /> Resume</button>}>
-              Your sets are saved.
+            <Notice tone="accent" title={`${t('Workout in progress')}: ${live.name}`} action={<button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/workout')}><Play size={14} /> {t('Resume')}</button>}>
+              {t('Your sets are saved.')}
+            </Notice>
+          </div>
+        )}
+        {sync && (
+          <div className="mb-4">
+            <Notice tone="bad" title={problem.title} action={sync.reload && <button type="button" className="btn btn-primary btn-sm" onClick={() => window.location.reload()}>{t('Reload')}</button>}>{problem.text}</Notice>
+          </div>
+        )}
+        {account?.access.status === 'trial' && account.access.daysLeft <= TRIAL_WARNING_DAYS && pathname !== '/subscribe' && !inWorkout && (
+          <div className="mb-4">
+            <Notice title={t('Free trial: {n} days left', { n: account.access.daysLeft })} action={<button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/subscribe')}>{t('Subscribe')}</button>}>
+              {t('Subscribe now and your remaining trial days are kept.')}
             </Notice>
           </div>
         )}
@@ -77,22 +126,25 @@ export function Layout() {
         <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
           {NAV.filter((n) => TABS.includes(n.to)).map(({ to, short, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium', isActive ? 'text-accent-text' : 'text-muted')}>
-              <Icon size={20} />{short}
+              <Icon size={20} />{t(short)}
             </NavLink>
           ))}
           <button type="button" onClick={() => setMore(true)} className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted">
-            <Menu size={20} />More
+            <Menu size={20} />{t('More')}
           </button>
         </nav>
       )}
       {more && (
-        <Modal title="More" onClose={() => setMore(false)}>
+        <Modal title={t('More')} onClose={() => setMore(false)}>
           <div className="space-y-1 pb-2">
-            {NAV.filter((n) => !TABS.includes(n.to)).map(({ to, label, icon: Icon }) => (
+            {nav.filter((n) => !TABS.includes(n.to)).map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} onClick={() => setMore(false)} className="flex items-center gap-3 rounded-xl bg-raised/60 px-4 py-3.5 font-medium">
-                <Icon size={19} className="text-accent-text" />{label}
+                <Icon size={19} className="text-accent-text" />{t(label)}
               </NavLink>
             ))}
+            {account?.isAdmin && (
+              <a href="/admin" className="flex items-center gap-3 rounded-xl bg-raised/60 px-4 py-3.5 font-medium"><ShieldCheck size={19} className="text-accent-text" />{t('Admin panel')}</a>
+            )}
           </div>
         </Modal>
       )}

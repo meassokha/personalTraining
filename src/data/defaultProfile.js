@@ -27,6 +27,7 @@ export const DEFAULT_PROFILE = {
 
 export const DEFAULT_SETTINGS = {
   theme: 'dark',
+  language: 'en',
   sound: true,
   vibrate: true,
   keepAwake: true,

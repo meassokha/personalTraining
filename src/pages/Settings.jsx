@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
+import { useAccount } from '../account/account'
 import { Download, Trash2, Upload } from 'lucide-react'
 import { Chips, ConfirmDialog, Field, Notice, NumberInput, PageHeader, Toggle } from '../components/ui'
 import { DISCLAIMER } from '../engine/health'
+import { LANGUAGES, useT } from '../i18n/i18n'
 import { dateKey } from '../lib/utils'
 import { updateSettings } from '../store/actions'
 import { useStore } from '../store/store'
@@ -9,6 +11,8 @@ import { useStore } from '../store/store'
 export default function Settings() {
   const { state, run, replaceState, reset } = useStore()
   const { settings } = state
+  const account = useAccount()
+  const t = useT()
   const set = (patch) => run(updateSettings, patch)
   const file = useRef(null)
   const [pending, setPending] = useState(null)
@@ -38,28 +42,29 @@ export default function Settings() {
 
   return (
     <div className="space-y-4">
-      <PageHeader eyebrow="App" title="Settings" />
+      <PageHeader eyebrow={t('App')} title={t('Settings')} />
       <section className="card space-y-3">
-        <h2 className="h2">Appearance</h2>
-        <Chips label="Theme" options={[{ id: 'dark', name: 'Dark' }, { id: 'light', name: 'Light' }]} value={settings.theme} onChange={(theme) => set({ theme })} />
+        <h2 className="h2">{t('Appearance')}</h2>
+        <Chips label={t('Theme')} options={[{ id: 'dark', name: t('Dark') }, { id: 'light', name: t('Light') }]} value={settings.theme} onChange={(theme) => set({ theme })} />
+        <div><p className="label">{t('Language')}</p><Chips label={t('Language')} options={LANGUAGES} value={settings.language} onChange={(language) => set({ language })} /></div>
       </section>
 
       <section className="card">
-        <h2 className="h2 mb-1">Workout mode</h2>
-        <Toggle label="Start rest timer automatically" checked={settings.autoRest} onChange={(autoRest) => set({ autoRest })} />
-        <Toggle label="Sound when rest ends" checked={settings.sound} onChange={(sound) => set({ sound })} />
-        <Toggle label="Vibrate when rest ends" hint="On phones that support it" checked={settings.vibrate} onChange={(vibrate) => set({ vibrate })} />
-        <Toggle label="Keep screen awake" hint="While a workout is open, where the browser allows it" checked={settings.keepAwake} onChange={(keepAwake) => set({ keepAwake })} />
+        <h2 className="h2 mb-1">{t('Workout mode')}</h2>
+        <Toggle label={t('Start rest timer automatically')} checked={settings.autoRest} onChange={(autoRest) => set({ autoRest })} />
+        <Toggle label={t('Sound when rest ends')} checked={settings.sound} onChange={(sound) => set({ sound })} />
+        <Toggle label={t('Vibrate when rest ends')} hint={t('On phones that support it')} checked={settings.vibrate} onChange={(vibrate) => set({ vibrate })} />
+        <Toggle label={t('Keep screen awake')} hint={t('While a workout is open, where the browser allows it')} checked={settings.keepAwake} onChange={(keepAwake) => set({ keepAwake })} />
       </section>
 
       <section className="card space-y-3">
         <div>
-          <h2 className="h2">Weight increments (kg)</h2>
-          <p className="text-sm text-muted">The smallest step you can add. Used by progression suggestions.</p>
+          <h2 className="h2">{t('Weight increments (kg)')}</h2>
+          <p className="text-sm text-muted">{t('The smallest step you can add. Used by progression suggestions.')}</p>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {Object.entries({ dumbbell: 'Dumbbell', barbell: 'Barbell', machine: 'Machine', cable: 'Cable', kettlebell: 'Kettlebell' }).map(([key, label]) => (
-            <Field key={key} label={label}>
+            <Field key={key} label={t(label)}>
               <NumberInput value={settings.increments[key]} min={0.25} max={25} onChange={(v) => set({ increments: { ...settings.increments, [key]: v } })} />
             </Field>
           ))}
@@ -68,26 +73,27 @@ export default function Settings() {
 
       <section className="card space-y-3">
         <div>
-          <h2 className="h2">Your data</h2>
-          <p className="text-sm text-muted">Everything is stored only in this browser. Export a backup now and then, and use it to move to another device.</p>
+          <h2 className="h2">{t('Your data')}</h2>
+          <p className="text-sm text-muted">{t(account ? 'Saved to your account and available wherever you use this Telegram account.' : 'Everything is stored only in this browser. Export a backup now and then, and use it to move to another device.')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" onClick={exportData}><Download size={16} /> Export backup</button>
-          <button type="button" className="btn btn-ghost" onClick={() => file.current.click()}><Upload size={16} /> Import backup</button>
-          <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)}><Trash2 size={16} /> Erase all data</button>
+          {/* Telegram's built-in browser cannot download generated files. */}
+          {!account && <button type="button" className="btn btn-primary" onClick={exportData}><Download size={16} /> {t('Export backup')}</button>}
+          <button type="button" className="btn btn-ghost" onClick={() => file.current.click()}><Upload size={16} /> {t('Import backup')}</button>
+          <button type="button" className="btn btn-danger" onClick={() => setConfirmReset(true)}><Trash2 size={16} /> {t('Erase all data')}</button>
           <input ref={file} type="file" accept="application/json,.json" className="hidden" onChange={readFile} />
         </div>
-        {message && <Notice tone="info">{message}</Notice>}
+        {message && <Notice tone="info">{t(message)}</Notice>}
       </section>
 
-      <Notice title="Health disclaimer">{DISCLAIMER}</Notice>
+      <Notice title={t('Health disclaimer')}>{t(DISCLAIMER)}</Notice>
 
       {pending && (
-        <ConfirmDialog danger title="Replace current data?" message={`The backup holds ${pending.plans.length} plans and ${pending.sessions.length} workouts. It replaces everything stored now.`} confirmLabel="Import" onClose={() => setPending(null)}
+        <ConfirmDialog danger title={t('Replace current data?')} message={t('The backup holds {a} plans and {b} workouts. It replaces everything stored now.', { a: pending.plans.length, b: pending.sessions.length })} confirmLabel={t('Import')} onClose={() => setPending(null)}
           onConfirm={() => { replaceState(pending); setMessage('Backup imported.') }} />
       )}
       {confirmReset && (
-        <ConfirmDialog danger title="Erase all data?" message="Profile changes, plans and workout history will be permanently deleted." confirmLabel="Erase everything" onClose={() => setConfirmReset(false)}
+        <ConfirmDialog danger title={t('Erase all data?')} message={t('Profile changes, plans and workout history will be permanently deleted.')} confirmLabel={t('Erase everything')} onClose={() => setConfirmReset(false)}
           onConfirm={() => { reset(); setMessage('All data erased.') }} />
       )}
     </div>

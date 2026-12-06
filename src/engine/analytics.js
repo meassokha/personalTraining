@@ -1,6 +1,6 @@
 import { getExercise } from '../data/exercises'
 import { MUSCLE_GROUPS, MUSCLES } from '../data/muscles'
-import { addDays, dateKey, formatDate, startOfWeek } from '../lib/utils'
+import { addDays, currentLocale, dateKey, formatDate, startOfWeek } from '../lib/utils'
 import { doneSets, exerciseHistory, topWeight } from './progression'
 
 /** Two-dumbbell lifts count both hands; one-side-at-a-time lifts count both sides. */
@@ -40,7 +40,7 @@ export function monthlyBuckets(sessions, months = 6, now = new Date()) {
     const from = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1)
     const to = new Date(from.getFullYear(), from.getMonth() + 1, 1)
     return {
-      label: from.toLocaleDateString('en-GB', { month: 'short' }),
+      label: from.toLocaleDateString(currentLocale(), { month: 'short' }),
       workouts: sessions.filter((s) => new Date(s.startedAt) >= from && new Date(s.startedAt) < to).length,
     }
   })

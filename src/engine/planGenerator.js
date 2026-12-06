@@ -7,6 +7,7 @@ import { MUSCLES, muscleShort, TARGET_AREAS } from '../data/muscles'
 import { seededRandom, uid, WEEKDAYS } from '../lib/utils'
 import { isUsable, maxDifficulty, restrictionStatus } from './availability'
 import { estimateMinutes } from './duration'
+import { focusBlueprint } from './focus'
 import { GROUP_SLOTS, TARGET_SLOTS, TEMPLATES } from './templates'
 
 export const GOALS = [
@@ -300,9 +301,28 @@ export function generatePlan(config, { restrictions = {}, seed = 1, name } = {})
   }
 }
 
+/** What the other days already use, so a rebuilt day balances the week. */
+function otherDays(plan, dayId) {
+  const others = plan.days.filter((d) => d.id !== dayId)
+  const usage = new Map()
+  others.forEach((d) => d.items.forEach((i) => usage.set(i.exerciseId, (usage.get(i.exerciseId) ?? 0) + 1)))
+  return { weekly: weeklySets({ days: others }), usage }
+}
+
+/** Proposes a version of one day built around the chosen muscle areas. The caller decides whether to apply it. */
+export function focusDay(plan, dayId, areas, { equipment, restrictions = {}, seed = Date.now() }) {
+  const day = plan.days.find((d) => d.id === dayId)
+  const config = { ...plan.config, equipment }
+  const blueprint = focusBlueprint(areas)
+  const built = buildDay(blueprint, { config, restrictions, ...otherDays(plan, dayId), avoid: new Set(day.items.map((i) => i.exerciseId)), random: seededRandom(seed) })
+  return { ...day, template: 'custom', focus: areas, name: blueprint.name, items: built.items, finisher: dayFinisher(config, built.items) }
+}
+
 /** Proposes a fresh version of one day. The caller decides whether to apply it. */
 export function regenerateDay(plan, dayId, { equipment, restrictions = {}, seed = Date.now() }) {
   const day = plan.days.find((d) => d.id === dayId)
+  // A day the user gave a muscle focus keeps that focus and name.
+  if (day.focus?.length) return { ...focusDay(plan, dayId, day.focus, { equipment, restrictions, seed }), name: day.name }
   const config = { ...plan.config, equipment }
   const index = plan.days.indexOf(day)
   const fromTemplate = TEMPLATES[day.template]
@@ -315,14 +335,10 @@ export function regenerateDay(plan, dayId, { equipment, restrictions = {}, seed 
   const targeted = TEMPLATES[day.template] ? withTargets(dayBlueprints(config), config.targets ?? [])[index] : null
   if (targeted?.key === day.template) blueprint = targeted
 
-  const weekly = weeklySets({ days: plan.days.filter((d) => d.id !== dayId) })
-  const usage = new Map()
-  plan.days.filter((d) => d.id !== dayId).forEach((d) => d.items.forEach((i) => usage.set(i.exerciseId, (usage.get(i.exerciseId) ?? 0) + 1)))
   const built = buildDay(blueprint, {
     config,
     restrictions,
-    usage,
-    weekly,
+    ...otherDays(plan, dayId),
     avoid: new Set(day.items.map((i) => i.exerciseId)),
     random: seededRandom(seed),
   })

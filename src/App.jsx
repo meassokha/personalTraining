@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { createHashRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { AccountGate } from './account/AccountGate'
 import { Layout } from './components/Layout'
 import { EmptyState } from './components/ui'
 import Dashboard from './pages/Dashboard'
@@ -11,8 +12,8 @@ import Plans from './pages/Plans'
 import Profile from './pages/Profile'
 import SessionDetail from './pages/SessionDetail'
 import Settings from './pages/Settings'
+import Subscribe from './pages/Subscribe'
 import Workout from './pages/Workout'
-import { StoreProvider } from './store/StoreProvider'
 
 const Progress = lazy(() => import('./pages/Progress'))
 
@@ -22,8 +23,8 @@ const failure = (
   </div>
 )
 
-// Hash routing works on any static host without server rewrites.
-const router = createHashRouter([
+// Not hash routing: Telegram passes its launch data in the URL hash. vercel.json rewrites paths to index.html.
+const router = createBrowserRouter([
   {
     element: <Layout />,
     errorElement: failure,
@@ -39,6 +40,7 @@ const router = createHashRouter([
       { path: '/history/:sessionId', element: <SessionDetail /> },
       { path: '/profile', element: <Profile /> },
       { path: '/settings', element: <Settings /> },
+      { path: '/subscribe', element: <Subscribe /> },
       { path: '*', element: <EmptyState title="Page not found" text="Use the navigation to continue." /> },
     ],
   },
@@ -46,8 +48,8 @@ const router = createHashRouter([
 
 export default function App() {
   return (
-    <StoreProvider>
+    <AccountGate>
       <RouterProvider router={router} />
-    </StoreProvider>
+    </AccountGate>
   )
 }
