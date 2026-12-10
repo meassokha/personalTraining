@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LanguageSwitch } from '../components/LanguageSwitch'
+import { Logo } from '../components/Logo'
 import { EmptyState } from '../components/ui'
 import { useT } from '../i18n/i18n'
 import { api } from '../lib/api'
 import { webApp } from '../lib/telegram'
+import { SetupGate } from '../onboarding/SetupGate'
 import Subscribe from '../pages/Subscribe'
 import { createRemoteStorage } from '../store/remoteStorage'
 import { StoreProvider } from '../store/StoreProvider'
@@ -68,8 +70,8 @@ function SignedIn({ children }) {
   return (
     <AccountContext.Provider value={account}>
       {account.access.status === 'expired'
-        ? <Screen><div className="space-y-4"><div className="flex justify-end"><LanguageSwitch /></div>{account.isAdmin && <a className="btn btn-ghost w-full" href="/admin">{t('Open admin panel')}</a>}<Subscribe /></div></Screen>
-        : <StoreProvider storage={account.storage}>{children}</StoreProvider>}
+        ? <Screen><div className="space-y-4"><div className="flex items-center justify-between"><Logo /><LanguageSwitch /></div>{account.isAdmin && <a className="btn btn-ghost w-full" href="/admin">{t('Open admin panel')}</a>}<Subscribe /></div></Screen>
+        : <StoreProvider storage={account.storage}><SetupGate>{children}</SetupGate></StoreProvider>}
     </AccountContext.Provider>
   )
 }
@@ -79,10 +81,10 @@ export function AccountGate({ children }) {
   if (REQUIRE_TELEGRAM) {
     return (
       <Screen>
-        <EmptyState title="Open in Telegram" text="My Resistance Coach runs inside Telegram."
+        <EmptyState title="Open in Telegram" text="iFit runs inside Telegram."
           action={BOT && <a className="btn btn-primary" href={`https://t.me/${BOT}`}>Open the bot</a>} />
       </Screen>
     )
   }
-  return <StoreProvider>{children}</StoreProvider>
+  return <StoreProvider><SetupGate>{children}</SetupGate></StoreProvider>
 }

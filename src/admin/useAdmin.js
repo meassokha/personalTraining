@@ -9,6 +9,8 @@ const ERRORS = {
   forbidden: 'This Telegram account is not the admin.',
   unauthorized: 'Your sign-in expired. Close the app and open it again.',
   not_found: 'That record no longer exists.',
+  bad_image: 'That file could not be used as an image.',
+  too_large: 'That image is too large. Use a smaller one.',
 }
 
 export const errorText = (error) => ERRORS[error.code] ?? 'Something went wrong. Please try again.'

@@ -4,13 +4,13 @@ import { getExercise } from '../data/exercises'
 import { muscleShort } from '../data/muscles'
 import { isUsable } from '../engine/availability'
 import { estimateMinutes } from '../engine/duration'
-import { FOCUS_AREAS, focusOf } from '../engine/focus'
 import { dayMuscles } from '../engine/planGenerator'
 import { suggestedWeight } from '../engine/progression'
 import { useT } from '../i18n/i18n'
 import { WEEKDAYS } from '../lib/utils'
 import { useStore } from '../store/store'
 import { repLabel, Thumb, weightLabel } from './ExerciseBits'
+import { MuscleBanner } from './MuscleBanner'
 import { Badge, Field, Modal, NumberInput } from './ui'
 
 function ItemEditor({ item, onSave, onClose }) {
@@ -50,7 +50,6 @@ export function DayCard({ plan, day, onChange, onRemove, onRegenerate, onReplace
     setItems(items)
   }
   const minutes = estimateMinutes(day.items, plan.config.duration)
-  const focus = focusOf(day)
 
   return (
     <section className="card">
@@ -62,11 +61,9 @@ export function DayCard({ plan, day, onChange, onRemove, onRegenerate, onReplace
         <button type="button" className="btn btn-ghost btn-sm" onClick={onRegenerate}><RefreshCw size={14} /> {t('Regenerate')}</button>
         <button type="button" className="icon-btn" onClick={onRemove} aria-label={`${t('Remove')} ${day.name}`}><Trash2 size={16} /></button>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-accent/10 px-3 py-2">
-        <Crosshair size={15} className="shrink-0 text-accent-text" />
-        <p className="min-w-0 flex-1 text-sm"><span className="text-muted">{t('Muscle focus')}:</span> <span className="font-semibold">{focus.length ? focus.map((id) => t(FOCUS_AREAS.find((a) => a.id === id).name)).join(' · ') : t('Not set')}</span></p>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onFocus}>{t('Change focus')}</button>
-      </div>
+      <MuscleBanner day={day} className="mt-2">
+        <button type="button" className="btn btn-sm border border-white/30 text-white hover:bg-white/10" onClick={onFocus}><Crosshair size={14} /> {t('Change focus')}</button>
+      </MuscleBanner>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <Badge tone={minutes > plan.config.duration ? 'warn' : 'accent'}>≈ {minutes} {t('min')}</Badge>
         {dayMuscles(day.items).slice(0, 7).map((m) => <Badge key={m}>{t(muscleShort(m))}</Badge>)}

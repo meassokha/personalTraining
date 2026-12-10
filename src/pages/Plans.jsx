@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Archive, ArchiveRestore, CalendarDays, Copy, Pause, Play, Plus, Trash2 } from 'lucide-react'
+import { MuscleBanner } from '../components/MuscleBanner'
 import { Badge, ConfirmDialog, EmptyState, PageHeader } from '../components/ui'
+import { nextSession } from '../engine/schedule'
 import { useT } from '../i18n/i18n'
 import { formatDate, WEEKDAYS } from '../lib/utils'
 import { deletePlan, duplicatePlan, savePlan, setPlanStatus } from '../store/actions'
@@ -19,6 +21,9 @@ export default function Plans() {
   const order = { active: 0, paused: 1, archived: 2 }
   const archived = state.plans.filter((p) => p.status === 'archived').length
   const list = state.plans.filter((p) => showArchived || p.status !== 'archived').sort((a, b) => order[a.status] - order[b.status])
+
+  // The active plan shows its next session; others show their first day that has exercises.
+  const showDay = (p) => (p.status === 'active' && nextSession(p, state.sessions)?.day) || p.days.find((d) => d.items.length)
 
   const createBlank = () => {
     const now = new Date().toISOString()
@@ -59,6 +64,7 @@ export default function Plans() {
                 <p className="mt-1 text-xs text-muted">{t('Updated')} {formatDate(p.updatedAt)} · {p.days.length} {t('days')} · {p.config.duration} {t('min')}</p>
                 <p className="mt-2 text-sm text-muted">{p.days.map((d) => `${t(WEEKDAYS[d.weekday].slice(0, 3))} ${t(d.name)}`).join(' · ') || t('No days yet')}</p>
               </Link>
+              {showDay(p) && <MuscleBanner day={showDay(p)} eyebrow={t(WEEKDAYS[showDay(p).weekday])} title={t(showDay(p).name)} />}
               <div className="mt-auto flex flex-wrap gap-2">
                 <Link to={`/plan/${p.id}`} className="btn btn-primary btn-sm">{t('Open')}</Link>
                 {p.status === 'active' ? (

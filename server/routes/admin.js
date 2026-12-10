@@ -1,16 +1,21 @@
 /**
  * Admin panel API, one function to stay within Vercel's limits.
- * GET ?view=overview|payments|users|promos|screenshot, POST { action, ... }.
+ * GET ?view=overview|payments|users|promos|screenshot|khqr, POST { action, ... }.
  */
 import { accessFor } from '../access.js'
 import { required } from '../config.js'
 import { db } from '../db.js'
 import { isAdmin, json, readJson, userRoute } from '../http.js'
+import { decodeJpeg } from '../image.js'
 import { openButton, reviewPayment, subscriptionActive, tryToSay } from '../notify.js'
 import { normaliseCode, randomCode } from '../promo.js'
 import { bot } from '../telegram.js'
+import { KHQR_KEY } from './khqr.js'
 
 const PAGE = 30
+const MAX_QR_BYTES = 1_000_000
+// Only the KHQR upload needs a large body; every other action stays small.
+const MAX_BODY = MAX_QR_BYTES * 1.4
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max
@@ -29,7 +34,7 @@ export function userFilters(search, status, offset, now = new Date().toISOString
   const unpaid = `or(paid_until.is.null,paid_until.lte.${now})`
   if (status === 'active') all.push(`paid_until.gt.${now}`)
   if (status === 'trial') all.push(unpaid, `trial_ends_at.gt.${now}`)
-  if (status === 'expired') all.push(unpaid, `trial_ends_at.lte.${now}`)
+  if (status === 'expired') all.push(unpaid, `trial_ends_at.lte.${now}`, 'trial_available.is.false')
   const params = new URLSearchParams({ limit: String(PAGE + 1), offset: String(offset) })
   if (all.length) params.set('and', `(${all.join(',')})`)
   return params.toString()
@@ -62,9 +67,22 @@ const views = {
     return json({ promos: rows.map(({ promo_redemptions: used, ...p }) => ({ ...p, uses: used?.[0]?.count ?? 0 })) })
   },
   screenshot: (query) => screenshot(query.get('id') ?? ''),
+  async khqr() {
+    const saved = await db.getSetting(KHQR_KEY)
+    return json({ image: saved?.value ?? null, updatedAt: saved?.updated_at ?? null })
+  },
 }
 
 const actions = {
+  async setKhqr({ image }) {
+    if (!decodeJpeg(image, MAX_QR_BYTES)) return bad('bad_image')
+    await db.saveSetting(KHQR_KEY, image)
+    return json({ ok: true })
+  },
+  async removeKhqr() {
+    await db.deleteSetting(KHQR_KEY)
+    return json({ ok: true })
+  },
   async review({ paymentId, approve }) {
     if (!UUID.test(paymentId) || typeof approve !== 'boolean') return bad()
     const result = await reviewPayment(paymentId, approve)
@@ -106,6 +124,7 @@ export default userRoute(['GET', 'POST'], async (request, telegramUser) => {
     const view = query.get('view')
     return Object.hasOwn(views, view) ? views[view](query) : bad()
   }
-  const { body } = await readJson(request, 5000)
+  const { body, tooLarge } = await readJson(request, MAX_BODY)
+  if (tooLarge) return bad('too_large', 413)
   return body && Object.hasOwn(actions, body.action) ? actions[body.action](body) : bad()
 })

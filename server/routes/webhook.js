@@ -6,6 +6,7 @@ import { day, openButton, reviewPayment, say } from '../notify.js'
 import { bot, safeEqual } from '../telegram.js'
 
 const describe = (access) => {
+  if (access.status === 'new') return 'Open the app to add your details and start your free trial.'
   if (access.status === 'expired') return 'Your access has ended. Subscribe to continue.'
   return `${access.status === 'trial' ? 'Free trial' : 'Subscription'} active until ${day(access.until)} (${access.daysLeft} days left).`
 }
@@ -21,7 +22,7 @@ async function onMessage({ chat, from, text }) {
   }
   if (command === '/status') {
     const user = await db.getUser(from.id)
-    return say(chat.id, user ? describe(accessFor(user)) : 'Send /start to begin your free trial.', openButton('Subscription', '/subscribe'))
+    return say(chat.id, user ? describe(accessFor(user)) : 'Send /start to get started.', openButton('Subscription', '/subscribe'))
   }
   return say(chat.id, 'Use /start to open your coach or /status to check your subscription.', openButton())
 }

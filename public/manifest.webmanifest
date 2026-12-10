@@ -1,6 +1,6 @@
 {
-  "name": "My Resistance Coach",
-  "short_name": "Coach",
+  "name": "iFit",
+  "short_name": "iFit",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0d13",

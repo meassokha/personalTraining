@@ -12,7 +12,10 @@ const positiveInt = (name, fallback) => {
 
 export const trialDays = () => positiveInt('TRIAL_DAYS', 30)
 
+/** The subscriptions on sale. A plan with no price set is not offered. */
 export const billing = () => ({
-  price: process.env.SUBSCRIPTION_PRICE?.trim() || '',
-  days: positiveInt('SUBSCRIPTION_DAYS', 30),
+  plans: [
+    { id: 'monthly', price: process.env.SUBSCRIPTION_PRICE?.trim() || '', days: positiveInt('SUBSCRIPTION_DAYS', 30) },
+    { id: 'yearly', price: process.env.SUBSCRIPTION_YEARLY_PRICE?.trim() || '', days: positiveInt('SUBSCRIPTION_YEARLY_DAYS', 365) },
+  ].filter((plan) => plan.price),
 })

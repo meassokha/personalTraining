@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Flame, Moon, Play, Sparkles, Trophy, Weight } from 'lucide-react'
+import { MuscleBanner } from '../components/MuscleBanner'
 import { Recommendations } from '../components/Recommendations'
 import { Badge, EmptyState, Notice, PageHeader, ProgressBar, Stat } from '../components/ui'
 import { getExercise } from '../data/exercises'
@@ -84,11 +85,8 @@ export default function Dashboard() {
             ) : null}
             {featured ? (
               <>
-                <p className="eyebrow">{featured.label}</p>
-                <h2 className="mt-1 text-2xl font-bold">{t(featured.day.name)}</h2>
-                <p className="mt-1 text-sm text-muted">
-                  {t('{n} exercises · about {m} min', { n: featured.day.items.length, m: estimateMinutes(featured.day.items, plan.config.duration) })} · {profile.preferredTime}
-                </p>
+                <MuscleBanner day={featured.day} eyebrow={featured.label} title={t(featured.day.name)}
+                  subtitle={`${t('{n} exercises · about {m} min', { n: featured.day.items.length, m: estimateMinutes(featured.day.items, plan.config.duration) })} · ${profile.preferredTime}`} />
                 <div className="mt-3 flex flex-wrap gap-1.5">{dayMuscles(featured.day.items).slice(0, 6).map((m) => <Badge key={m}>{t(muscleShort(m))}</Badge>)}</div>
                 <ol className="mt-3 space-y-1 text-sm">
                   {featured.day.items.slice(0, 4).map((i) => <li key={i.uid} className="flex justify-between gap-3"><span className="truncate">{t(getExercise(i.exerciseId).name)}</span><span className="shrink-0 text-muted">{i.sets} × {i.repMin}–{i.repMax}</span></li>)}

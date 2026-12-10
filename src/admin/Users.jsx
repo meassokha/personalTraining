@@ -5,7 +5,7 @@ import { date, personName } from './format'
 import { useAdminAction, useAdminData } from './useAdmin'
 
 const PAGE = 30
-const STATUS = { trial: { tone: 'accent', label: 'Trial' }, active: { tone: 'good', label: 'Subscribed' }, expired: { tone: 'bad', label: 'Expired' } }
+const STATUS = { trial: { tone: 'accent', label: 'Trial' }, active: { tone: 'good', label: 'Subscribed' }, expired: { tone: 'bad', label: 'Expired' }, new: { tone: 'neutral', label: 'Not started' } }
 const FILTERS = [{ id: 'all', name: 'All' }, { id: 'active', name: 'Subscribed' }, { id: 'trial', name: 'Trial' }, { id: 'expired', name: 'Expired' }]
 const PRESETS = [30, 90, 180, 365]
 
@@ -64,12 +64,12 @@ export default function Users({ onChange }) {
         <article key={u.telegram_id} className="card flex flex-wrap items-center justify-between gap-3 !p-4">
           <div className="min-w-0">
             <p className="font-semibold">{personName(u, u.telegram_id)} <Badge tone={STATUS[u.access.status].tone}>{STATUS[u.access.status].label}</Badge></p>
-            <p className="text-sm text-muted">{u.access.status === 'expired' ? 'Ended' : 'Until'} {date(u.access.until)}{u.access.status !== 'expired' && ` · ${u.access.daysLeft} days left`}</p>
+            <p className="text-sm text-muted">{u.access.status === 'new' ? 'Has not started the trial or paid' : <>{u.access.status === 'expired' ? 'Ended' : 'Until'} {date(u.access.until)}{u.access.status !== 'expired' && ` · ${u.access.daysLeft} days left`}</>}</p>
             <p className="text-xs text-muted">{u.username && `@${u.username} · `}ID {u.telegram_id} · Joined {date(u.created_at)} · Last seen {date(u.last_seen_at)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => setActivate(u)}><Plus size={14} /> Activate</button>
-            {u.access.status !== 'expired' && <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => setRevoke(u)}><Ban size={14} /> Deactivate</button>}
+            {(u.access.status === 'trial' || u.access.status === 'active') && <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => setRevoke(u)}><Ban size={14} /> Deactivate</button>}
           </div>
         </article>
       ))}

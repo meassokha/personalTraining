@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, BadgeCheck, Clock, Hourglass, Receipt, UserX, Users as UsersIcon } from 'lucide-react'
 import { Chips, Notice, PageHeader, Stat } from '../components/ui'
 import { webApp } from '../lib/telegram'
+import Khqr from './Khqr'
 import Payments from './Payments'
 import Promos from './Promos'
 import { useAdminData } from './useAdmin'
@@ -27,6 +28,7 @@ export default function Admin() {
     { id: 'payments', name: stats?.pending ? `Payments (${stats.pending})` : 'Payments' },
     { id: 'users', name: 'Users' },
     { id: 'promos', name: 'Promo codes' },
+    { id: 'khqr', name: 'KHQR' },
   ]
 
   return (
@@ -45,6 +47,7 @@ export default function Admin() {
       {tab === 'payments' && <Payments onChange={reload} />}
       {tab === 'users' && <Users onChange={reload} />}
       {tab === 'promos' && <Promos />}
+      {tab === 'khqr' && <Khqr />}
     </div>
   )
 }

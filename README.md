@@ -1,6 +1,6 @@
-# My Resistance Coach
+# iFit
 
-A personal resistance-training planner, exercise coach and workout log. It runs as a Telegram Mini App with accounts, a one-time free trial and KHQR subscriptions, and also works in a plain browser without an account. No AI API.
+A personal resistance-training planner, exercise coach and workout log. It runs as a Telegram Mini App with accounts, a one-time free trial and monthly or yearly KHQR subscriptions, and also works in a plain browser without an account. No AI API.
 
 Setting up Telegram, Supabase and Vercel: see [docs/SETUP.md](docs/SETUP.md).
 

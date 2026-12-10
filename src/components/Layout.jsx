@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, CalendarDays, CreditCard, Dumbbell, LayoutDashboard, LineChart, Menu, Moon, Play, Settings, ShieldCheck, Sun, UserRound } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { BookOpen, CalendarDays, CircleUserRound, CreditCard, Crown, LayoutDashboard, LineChart, Menu, Moon, Play, Settings, ShieldCheck, Sun, UserRound } from 'lucide-react'
 import { useAccount, useSyncStatus } from '../account/account'
 import { useT } from '../i18n/i18n'
 import { paintTelegram, webApp } from '../lib/telegram'
@@ -8,6 +8,8 @@ import { updateSettings } from '../store/actions'
 import { useStore } from '../store/store'
 import { cx } from '../lib/utils'
 import { LanguageSwitch } from './LanguageSwitch'
+import { Logo } from './Logo'
+import { MuscleBanner, sessionDay } from './MuscleBanner'
 import { Modal, Notice } from './ui'
 
 const NAV = [
@@ -70,13 +72,20 @@ export function Layout() {
     </button>
   )
 
+  const topActions = (
+    <div className="flex items-center gap-1">
+      <LanguageSwitch />
+      <Link to="/subscribe" className="inline-flex h-9 items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-2.5 text-xs font-bold text-amber-500" aria-label={t('VIP: my subscription plan')} title={t('VIP: my subscription plan')}>
+        <Crown size={15} /> VIP
+      </Link>
+      <Link to="/profile" className="icon-btn !rounded-full" aria-label={t('My Profile')} title={t('My Profile')}><CircleUserRound size={21} /></Link>
+    </div>
+  )
+
   return (
     <div className="min-h-dvh lg:pl-64">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line bg-surface p-4 lg:flex">
-        <div className="mb-6 flex items-center gap-3 px-2">
-          <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-ink"><Dumbbell size={22} /></span>
-          <p className="text-sm leading-tight font-bold">My Resistance<br />Coach</p>
-        </div>
+        <Logo className="mb-6 px-2" />
         <nav className="space-y-1">
           {nav.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-accent/15 text-ink' : 'text-muted hover:bg-raised hover:text-ink')}>
@@ -92,19 +101,19 @@ export function Layout() {
 
       {!inWorkout && (
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5 lg:hidden">
-          <span className="flex items-center gap-2 text-sm font-bold"><Dumbbell size={18} className="text-accent-text" /> My Resistance Coach</span>
-          <div className="flex items-center gap-1"><LanguageSwitch />{themeButton}</div>
+          <Logo />
+          <div className="flex items-center gap-1">{topActions}{themeButton}</div>
         </div>
       )}
 
       <main className={cx('mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8', inWorkout ? 'pb-8' : 'pb-28 lg:pb-8')}>
-        <div className="mb-4 flex justify-end max-lg:hidden"><LanguageSwitch /></div>
+        <div className="mb-4 flex justify-end max-lg:hidden">{topActions}</div>
         {saveFailed && <div className="mb-4"><Notice tone="bad" title={t('Changes are not being saved')}>{t('Browser storage is unavailable or full. Export a backup from Settings.')}</Notice></div>}
         {live && pathname !== '/workout' && (
           <div className="mb-4">
-            <Notice tone="accent" title={`${t('Workout in progress')}: ${live.name}`} action={<button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/workout')}><Play size={14} /> {t('Resume')}</button>}>
-              {t('Your sets are saved.')}
-            </Notice>
+            <MuscleBanner day={sessionDay(live, state.plans)} eyebrow={t('Workout in progress')} title={t(live.name)} subtitle={t('Your sets are saved.')}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/workout')}><Play size={14} /> {t('Resume')}</button>
+            </MuscleBanner>
           </div>
         )}
         {sync && (

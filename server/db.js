@@ -28,6 +28,11 @@ export const db = {
       method: 'POST',
       body: { p_telegram_id: user.id, p_first_name: user.first_name ?? '', p_username: user.username ?? null, p_language_code: user.language_code ?? null, p_trial_days: days },
     }),
+  /** The updated user, or null if the free trial was already used. */
+  startTrial: async (userId, days) => one(await rpc('start_trial', { p_telegram_id: userId, p_trial_days: days })),
+  getSetting: async (key) => one(await request(`app_settings?key=eq.${id(key)}&select=value,updated_at`)),
+  saveSetting: (key, value) => request('app_settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key, value, updated_at: new Date().toISOString() } }),
+  deleteSetting: (key) => request(`app_settings?key=eq.${id(key)}`, { method: 'DELETE' }),
   getUser: async (userId) => one(await request(`users?telegram_id=eq.${id(userId)}&select=*`)),
   getState: async (userId) => one(await request(`user_state?telegram_id=eq.${id(userId)}&select=state,revision`)),
   /** Writes only if nobody else saved since `revision`. Returns the new revision, or null on conflict. */
@@ -67,7 +72,7 @@ export const db = {
   },
 
   stats: () => rpc('admin_stats', {}),
-  listUsers: (filters) => request(`users?select=telegram_id,first_name,username,trial_ends_at,paid_until,created_at,last_seen_at&order=created_at.desc&${filters}`),
+  listUsers: (filters) => request(`users?select=telegram_id,first_name,username,trial_ends_at,paid_until,trial_available,created_at,last_seen_at&order=created_at.desc&${filters}`),
   listPayments: (filters) => request(`payments?select=id,telegram_id,amount_label,days,promo_code,status,created_at,reviewed_at,users(first_name,username)&${filters}`),
   getPayment: async (paymentId) => one(await request(`payments?id=eq.${id(paymentId)}&select=screenshot_file_id`)),
   grant: async (userId, days, note) => one(await rpc('admin_grant', { p_telegram_id: userId, p_days: days, p_note: note })),

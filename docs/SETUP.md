@@ -5,12 +5,12 @@ Do steps 1–4 **before** deploying the new code. Without them the app cannot lo
 ## 1. Supabase
 
 1. Create a free project at [supabase.com](https://supabase.com), region **Southeast Asia (Singapore)**.
-2. Open **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql`, and run it once. Then do the same with `0002_admin.sql` in a new query.
+2. Open **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql`, and run it once. Then do the same with `0002_admin.sql` and `0003_onboarding_yearly_khqr.sql`, each in a new query. Run a new migration **before** deploying the code that needs it.
 3. In the project settings, copy the **Project URL** and the **secret** key (or legacy `service_role` key). The secret key gives full access to the database: keep it out of the code and out of chat messages.
 
 ## 2. Your KHQR image
 
-Save your KHQR as `public/khqr.png`. Everyone who opens the site can see this file, which is expected for a payment code.
+Upload it in the app under **Admin panel → KHQR** once the app is deployed. It is stored in Supabase (`app_settings`) and shown on the subscription screen. A `public/khqr.png` file still works as a fallback while nothing has been uploaded.
 
 ## 3. Environment variables in Vercel
 
@@ -26,6 +26,8 @@ Save your KHQR as `public/khqr.png`. Everyone who opens the site can see this fi
 | `SUPABASE_SECRET_KEY` | Secret key |
 | `SUBSCRIPTION_PRICE` | Text shown to users, for example `$5.00`. Leave empty to keep payments closed |
 | `SUBSCRIPTION_DAYS` | `30` |
+| `SUBSCRIPTION_YEARLY_PRICE` | For example `$50.00`. Leave empty to offer monthly only |
+| `SUBSCRIPTION_YEARLY_DAYS` | `365` |
 | `TRIAL_DAYS` | `30` |
 | `VITE_BOT_USERNAME` | Bot username without `@` |
 | `VITE_REQUIRE_TELEGRAM` | `false` while testing; `true` at launch |
@@ -55,7 +57,7 @@ Send `/id` to your bot. Put the number in `ADMIN_TELEGRAM_ID` in Vercel and rede
 ## 7. Test checklist
 
 - [ ] `/start` replies with an **Open my coach** button.
-- [ ] The app opens in Telegram and **Subscription** (under **More**) shows a 30-day trial.
+- [ ] The app opens in Telegram and after entering your details you can choose the 30-day trial or a subscription.
 - [ ] Create a plan, close the app, open it on another device: the plan is there.
 - [ ] Upload a payment screenshot: you receive it with **Approve** and **Reject** buttons.
 - [ ] Approve it: the user gets a message and the end date moves forward.
@@ -73,6 +75,7 @@ Open it by sending `/admin` to your bot, or from **More → Admin panel** inside
 | --- | --- |
 | **Payments** | See each uploaded screenshot, then approve and activate, or reject. History of past decisions |
 | **Users** | Search and filter, activate any number of days by hand (with a private note), or deactivate |
+| **KHQR** | Upload, replace or remove the payment code shown to users |
 | **Promo codes** | Generate random or custom codes, limit uses and expiry, turn codes off |
 
 - Approving a payment activates it. Use **Users → Activate** for payments you received outside the app, or gifts. Do not do both for one payment, or the days are added twice.
@@ -87,7 +90,7 @@ Check after setup:
 
 ## How access works
 
-- The trial starts the first time a Telegram account sends `/start` or opens the app. It is recorded in `trial_claims`; do not delete rows from that table, or that account gets a new trial.
+- A new account first enters its details, then chooses the free trial or a subscription. The trial starts only when chosen, and paying first gives up the trial. It is recorded in `trial_claims`; do not delete rows from that table, or that account gets a new trial.
 - "One trial per user" means per Telegram account. Someone with a second account gets a second trial.
 - Approved payments add days after any trial or paid time still left.
 - After expiry, the app shows only the subscription screen and the server refuses to save. Data is kept.

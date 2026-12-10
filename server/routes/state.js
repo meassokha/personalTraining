@@ -12,7 +12,10 @@ export default userRoute('PUT', async (request, telegramUser) => {
   if (tooLarge) return json({ error: 'too_large' }, 413)
   if (!isState(body?.state) || !Number.isInteger(body.revision)) return json({ error: 'bad_request' }, 400)
   const user = await db.getUser(telegramUser.id)
-  if (!user || accessFor(user).status === 'expired') return json({ error: 'subscription_required' }, 402)
+  const status = user && accessFor(user).status
+  // Before choosing the trial or a plan, only the personal details from onboarding can be saved.
+  const onboarding = status === 'new' && !body.state.plans.length && !body.state.sessions.length
+  if (!status || status === 'expired' || (status === 'new' && !onboarding)) return json({ error: 'subscription_required' }, 402)
   const revision = await db.saveState(telegramUser.id, body.state, body.revision)
   return revision === null ? json({ error: 'conflict' }, 409) : json({ revision })
 })

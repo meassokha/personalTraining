@@ -3,7 +3,7 @@ import { db } from '../db.js'
 import { json, readJson, userRoute } from '../http.js'
 import { discountLabel, normaliseCode } from '../promo.js'
 
-/** Free-days codes take effect at once. Discount codes return the new price to pay. */
+/** Free-days codes take effect at once. Discount codes return the new prices to pay. */
 export default userRoute('POST', async (request, telegramUser) => {
   const { body } = await readJson(request, 1000)
   const code = normaliseCode(body?.code)
@@ -17,6 +17,7 @@ export default userRoute('POST', async (request, telegramUser) => {
     const redeemed = await db.redeemDaysPromo(code, telegramUser.id)
     return redeemed.error ? json({ error: redeemed.error }, 400) : json({ kind: 'days', days: redeemed.value })
   }
-  const price = discountLabel(billing().price, promo.value)
-  return price ? json({ kind: 'percent', percent: promo.value, code, price }) : json({ error: 'payments_not_configured' }, 503)
+  const prices = Object.fromEntries(billing().plans.map((p) => [p.id, discountLabel(p.price, promo.value)]))
+  const priced = Object.values(prices)
+  return priced.length && priced.every(Boolean) ? json({ kind: 'percent', percent: promo.value, code, prices }) : json({ error: 'payments_not_configured' }, 503)
 })

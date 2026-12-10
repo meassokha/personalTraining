@@ -425,6 +425,26 @@ export const screenRows = [
   ['Loading…', 'កំពុងផ្ទុក…', '加载中…'],
   ['Open admin panel', 'បើកផ្ទាំងអ្នកគ្រប់គ្រង', '打开管理后台'],
 
+  // Onboarding, plans and the top bar
+  ['Tell us about you', 'ប្រាប់យើងអំពីអ្នក', '介绍一下你自己'],
+  ['Your plan is built from these details. You can change them later in My Profile.', 'កម្មវិធីរបស់អ្នកត្រូវបានបង្កើតពីព័ត៌មានទាំងនេះ។ អ្នកអាចកែវានៅពេលក្រោយក្នុងប្រវត្តិរូបរបស់ខ្ញុំ។', '你的训练计划将根据这些信息生成。之后可在“我的资料”中修改。'],
+  ['Enter your date of birth.', 'សូមបញ្ចូលថ្ងៃខែឆ្នាំកំណើតរបស់អ្នក។', '请输入出生日期。'],
+  ['Enter your height in cm.', 'សូមបញ្ចូលកម្ពស់របស់អ្នក (ស.ម)។', '请输入身高（厘米）。'],
+  ['Enter your weight in kg.', 'សូមបញ្ចូលទម្ងន់របស់អ្នក (គ.ក្រ)។', '请输入体重（公斤）。'],
+  ['Sore or injured areas (optional)', 'កន្លែងឈឺ ឬរបួស (ស្រេចចិត្ត)', '酸痛或受伤部位（选填）'],
+  ['Please fill in the highlighted details.', 'សូមបំពេញព័ត៌មានដែលបានសម្គាល់។', '请填写标出的信息。'],
+  ['Continue', 'បន្ត', '继续'],
+  ['Choose how to start', 'ជ្រើសរើសរបៀបចាប់ផ្តើម', '选择开始方式'],
+  ['Your details are saved. Pick one to open your coach.', 'ព័ត៌មានរបស់អ្នកត្រូវបានរក្សាទុក។ សូមជ្រើសរើសមួយដើម្បីបើកកម្មវិធី។', '你的资料已保存。请选择一项以进入应用。'],
+  ['{n}-day free trial', 'សាកល្បងឥតគិតថ្លៃ {n} ថ្ងៃ', '{n} 天免费试用'],
+  ['Full access, nothing to pay. Available once per account.', 'ប្រើបានពេញលេញ មិនបាច់បង់ប្រាក់។ ប្រើបានតែម្តងក្នុងមួយគណនី។', '全部功能免费使用。每个账户仅限一次。'],
+  ['Start free trial', 'ចាប់ផ្តើមសាកល្បងឥតគិតថ្លៃ', '开始免费试用'],
+  ['See subscription', 'មើលការជាវ', '查看订阅'],
+  ['Monthly', 'ប្រចាំខែ', '月度'],
+  ['Yearly', 'ប្រចាំឆ្នាំ', '年度'],
+  ['Choose a plan', 'ជ្រើសរើសគម្រោង', '选择套餐'],
+  ['VIP: my subscription plan', 'VIP៖ គម្រោងជាវរបស់ខ្ញុំ', 'VIP：我的订阅套餐'],
+
   // Muscle names (full)
   ['Pectoralis Major', 'សាច់ដុំទ្រូងធំ', '胸大肌'],
   ['Pectoralis Minor', 'សាច់ដុំទ្រូងតូច', '胸小肌'],

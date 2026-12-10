@@ -1,19 +1,11 @@
 import { billing, required, trialDays } from '../config.js'
 import { db } from '../db.js'
 import { json, readJson, userRoute } from '../http.js'
+import { decodeJpeg } from '../image.js'
 import { discountLabel, normaliseCode } from '../promo.js'
 import { bot } from '../telegram.js'
 
 const MAX_IMAGE_BYTES = 3_000_000
-
-/** The app sends the screenshot re-encoded as JPEG. */
-function decodeJpeg(dataUrl) {
-  const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl ?? '')
-  if (!match) return null
-  const bytes = Buffer.from(match[1], 'base64')
-  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
-  return jpeg && bytes.length <= MAX_IMAGE_BYTES ? bytes : null
-}
 
 const caption = (user, payment, plan) =>
   [
@@ -29,13 +21,17 @@ const caption = (user, payment, plan) =>
   ].join('\n')
 
 export default userRoute('POST', async (request, telegramUser) => {
-  const plan = billing()
-  if (!plan.price) return json({ error: 'payments_not_configured' }, 503)
+  const { plans } = billing()
+  if (!plans.length) return json({ error: 'payments_not_configured' }, 503)
   const adminId = required('ADMIN_TELEGRAM_ID')
   const { body, tooLarge } = await readJson(request, MAX_IMAGE_BYTES * 1.4)
   if (tooLarge) return json({ error: 'too_large' }, 413)
-  const image = decodeJpeg(body?.image)
+  const image = decodeJpeg(body?.image, MAX_IMAGE_BYTES)
   if (!image) return json({ error: 'bad_image' }, 400)
+  // Only the plan's name comes from the app; its price and length are set here.
+  const chosen = plans.find((p) => p.id === (body.plan ?? plans[0].id))
+  if (!chosen) return json({ error: 'bad_request' }, 400)
+  const plan = { ...chosen }
 
   await db.registerUser(telegramUser, trialDays())
 

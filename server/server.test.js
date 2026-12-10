@@ -6,6 +6,7 @@ import admin, { userFilters } from './routes/admin.js'
 import promo from './routes/promo.js'
 import payment from './routes/payment.js'
 import state from './routes/state.js'
+import trial from './routes/trial.js'
 import webhook from './routes/webhook.js'
 import { verifyInitData } from './telegram.js'
 
@@ -23,7 +24,7 @@ function signed(authDate = Math.floor(NOW / 1000), token = TOKEN) {
 let calls
 let replies
 beforeEach(() => {
-  Object.assign(process.env, { BOT_TOKEN: TOKEN, WEBHOOK_SECRET: 'hook', ADMIN_TELEGRAM_ID: '1', APP_URL: 'https://app.test', SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'k', SUBSCRIPTION_PRICE: '$5' })
+  Object.assign(process.env, { BOT_TOKEN: TOKEN, WEBHOOK_SECRET: 'hook', ADMIN_TELEGRAM_ID: '1', APP_URL: 'https://app.test', SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'k', SUBSCRIPTION_PRICE: '$5', SUBSCRIPTION_YEARLY_PRICE: '$50' })
   calls = []
   replies = {}
   vi.stubGlobal('fetch', async (url, init) => {
@@ -49,6 +50,7 @@ describe('launch data', () => {
 
 describe('access', () => {
   it('moves from trial to paid to expired', () => {
+    expect(accessFor({ trial_ends_at: days(0), trial_available: true }, NOW).status).toBe('new')
     expect(accessFor({ trial_ends_at: days(30) }, NOW)).toMatchObject({ status: 'trial', daysLeft: 30 })
     expect(accessFor({ trial_ends_at: days(-1), paid_until: days(10) }, NOW)).toMatchObject({ status: 'active', daysLeft: 10 })
     expect(accessFor({ trial_ends_at: days(-40), paid_until: days(-2) }, NOW)).toMatchObject({ status: 'expired', daysLeft: 0, until: days(-2) })
@@ -78,6 +80,21 @@ describe('saving data', () => {
   })
 })
 
+describe('free trial', () => {
+  it('starts only when asked, and only once', async () => {
+    replies['POST rpc/start_trial'] = [{ trial_ends_at: days(30) }]
+    expect((await (await trial(request('POST', {}))).json()).access.status).toBe('trial')
+    replies['POST rpc/start_trial'] = []
+    expect((await trial(request('POST', {}))).status).toBe(409)
+  })
+  it('lets a new user save their details but no training data', async () => {
+    replies['GET users'] = [{ trial_ends_at: days(0), trial_available: true }]
+    replies['PATCH user_state'] = [{ revision: 1 }]
+    expect((await state(request('PUT', { state: appState, revision: 0 }))).status).toBe(200)
+    expect((await state(request('PUT', { state: { ...appState, plans: [{}] }, revision: 0 }))).status).toBe(402)
+  })
+})
+
 describe('payment upload', () => {
   const image = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0]).toString('base64')}`
   it('sends the screenshot to the admin', async () => {
@@ -87,6 +104,13 @@ describe('payment upload', () => {
     const form = calls.find((c) => c.name === 'sendPhoto').init.body
     expect(form.get('chat_id')).toBe('1')
     expect(form.get('reply_markup')).toContain('pay:a:11111111')
+  })
+  it('takes the yearly price and length from the server', async () => {
+    replies['POST payments'] = [{ id: '11111111-2222-3333-4444-555555555555' }]
+    replies.sendPhoto = { photo: [{ file_id: 'f' }] }
+    await payment(request('POST', { image, plan: 'yearly' }))
+    expect(JSON.parse(calls.find((c) => c.name === 'POST payments').init.body)).toMatchObject({ amount_label: '$50', days: 365 })
+    expect((await payment(request('POST', { image, plan: 'forever' }))).status).toBe(400)
   })
   it('rejects a file that is not a JPEG', async () => {
     expect((await payment(request('POST', { image: 'data:image/jpeg;base64,aGVsbG8=' }))).status).toBe(400)
@@ -171,6 +195,13 @@ describe('admin panel', () => {
     replies['POST promo_codes'] = [{ code: 'A' }, { code: 'B' }]
     await admin(request('POST', { action: 'createPromos', kind: 'days', value: 7, count: 2, maxUses: 1 }))
     expect(JSON.parse(calls[0].init.body)).toHaveLength(2)
+  })
+  it('stores only a JPEG as the KHQR', async () => {
+    process.env.ADMIN_TELEGRAM_ID = '42'
+    expect((await admin(request('POST', { action: 'setKhqr', image: 'data:image/jpeg;base64,aGVsbG8=' }))).status).toBe(400)
+    expect(calls).toHaveLength(0)
+    await admin(request('POST', { action: 'setKhqr', image: `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0]).toString('base64')}` }))
+    expect(names()).toEqual(['POST app_settings'])
   })
   it('keeps filter syntax out of the user search', () => {
     const filter = new URLSearchParams(userFilters('a),paid_until.gt.0,(*', 'all', 0)).get('and')

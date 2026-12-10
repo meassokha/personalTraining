@@ -15,6 +15,7 @@ export const initialState = () => ({
   activeSession: null,
   recommendations: [],
   setupDone: false,
+  onboarded: false,
 })
 
 /** Fills gaps in stored or imported data and drops references to exercises that no longer exist. */
@@ -38,6 +39,12 @@ export function hydrate(raw) {
 
 export const updateProfile = (state, patch) => ({ ...state, profile: { ...state.profile, ...patch } })
 export const updateSettings = (state, patch) => ({ ...state, settings: { ...state.settings, ...patch } })
+/** Saves the details asked on the first visit. Equipment was chosen there, so setup is done too. */
+export const completeOnboarding = (state, profile) => ({ ...updateProfile(state, profile), onboarded: true, setupDone: true })
+
+/** People who used the app before onboarding existed are not asked again. */
+export const isOnboarded = ({ onboarded, plans, sessions, profile }) =>
+  Boolean(onboarded || plans.length || sessions.length || (profile.dob && profile.heightCm && profile.weightKg))
 export const completeSetup = (state) => ({ ...state, setupDone: true })
 
 const sortDays = (days) => [...days].sort((a, b) => a.weekday - b.weekday)

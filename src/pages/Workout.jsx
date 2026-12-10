@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Check, ChevronLeft, ChevronRight, Dumbbell, Flag, Footprints, History, Info, LogOut, Minus, Pause, Play, Plus, Replace, SkipForward, Trash2 } from 'lucide-react'
 import { ExerciseDetail } from '../components/ExerciseDetail'
 import { repLabel, weightLabel } from '../components/ExerciseBits'
+import { MuscleBanner, sessionDay } from '../components/MuscleBanner'
 import { ReplaceDialog } from '../components/ReplaceDialog'
 import { RestTimer } from '../components/RestTimer'
 import { Badge, ConfirmDialog, EmptyState, Modal, PageHeader, ProgressBar, Stepper, Toggle } from '../components/ui'
@@ -35,9 +36,8 @@ function StartScreen() {
       <ul className="grid gap-3 md:grid-cols-2">
         {days.map((d) => (
           <li key={d.id} className={cx('card flex flex-col gap-3', d.id === next?.day.id && '!border-accent/50')}>
+            <MuscleBanner day={d} eyebrow={`${t(WEEKDAYS[d.weekday])}${d.id === next?.day.id ? (next.offset === 0 ? ` · ${t('today')}` : ` · ${t('up next')}`) : ''}`} title={t(d.name)} />
             <div>
-              <p className="eyebrow">{t(WEEKDAYS[d.weekday])}{d.id === next?.day.id ? (next.offset === 0 ? ` · ${t('today')}` : ` · ${t('up next')}`) : ''}</p>
-              <h2 className="text-lg font-bold">{t(d.name)}</h2>
               <p className="text-sm text-muted">{t('{n} exercises · ≈ {m} min', { n: d.items.length, m: estimateMinutes(d.items, plan.config.duration) })}</p>
               <p className="mt-1 text-xs text-muted">{d.items.map((i) => t(getExercise(i.exerciseId).name)).join(' · ')}</p>
             </div>
@@ -161,6 +161,7 @@ function ActiveWorkout() {
         </div>
       </div>
       <ProgressBar ratio={progress.ratio} label={t('Workout progress')} />
+      <MuscleBanner day={sessionDay(session, state.plans)} className="!min-h-24" />
 
       <nav className="flex gap-1.5 overflow-x-auto pb-1" aria-label={t('Exercises in this workout')}>
         {session.exercises.map((e, i) => {
