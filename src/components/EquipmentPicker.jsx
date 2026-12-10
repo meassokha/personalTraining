@@ -1,5 +1,6 @@
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_PRESETS } from '../data/equipment'
 import { useT } from '../i18n/i18n'
+import { EquipmentIcon } from './EquipmentIcon'
 import { Chips } from './ui'
 
 export function EquipmentPicker({ value, onChange }) {
@@ -18,7 +19,7 @@ export function EquipmentPicker({ value, onChange }) {
       {EQUIPMENT_CATEGORIES.map((c) => (
         <div key={c.id}>
           <p className="label">{t(c.name)}</p>
-          <Chips multiple label={t(c.name)} options={c.items.map((i) => ({ ...i, name: t(i.name) }))} value={value} onChange={(v) => onChange(v)} />
+          <Chips multiple label={t(c.name)} options={c.items.map((i) => ({ ...i, name: t(i.name), image: <EquipmentIcon id={i.id} /> }))} value={value} onChange={(v) => onChange(v)} />
         </div>
       ))}
     </div>

@@ -6,13 +6,14 @@ import { Thumb } from '../components/ExerciseBits'
 import { Badge, Chips, Field, Notice, PageHeader, Select } from '../components/ui'
 import { planConfigFrom } from '../data/defaultProfile'
 import { getExercise } from '../data/exercises'
-import { MUSCLE_GROUPS, TARGET_AREAS } from '../data/muscles'
+import { MUSCLE_GROUPS, musclesIn, TARGET_AREAS } from '../data/muscles'
 import { estimateMinutes } from '../engine/duration'
 import { useT } from '../i18n/i18n'
 import { DEFAULT_WEEKDAYS, DURATIONS, EXPERIENCE, generatePlan, GOALS, resolveSplit, reviewPlan, SPLITS } from '../engine/planGenerator'
 import { clamp, WEEKDAYS } from '../lib/utils'
 import { savePlan } from '../store/actions'
 import { useStore } from '../store/store'
+import { MuscleIcon } from '../visuals/MuscleMap'
 
 const opt = (values, label = String) => values.map((v) => ({ id: v, name: label(v) }))
 
@@ -81,7 +82,7 @@ export default function Generator() {
         </div>
         <div>
           <p className="label">{t('Priority muscle groups (optional)')}</p>
-          <Chips multiple label={t('Priority muscle groups')} options={named(TARGET_AREAS)} value={config.targets} onChange={(targets) => set({ targets })} />
+          <Chips multiple label={t('Priority muscle groups')} options={named(TARGET_AREAS).map((a) => ({ ...a, image: <MuscleIcon muscles={a.muscles} /> }))} value={config.targets} onChange={(targets) => set({ targets })} />
         </div>
         {config.split === 'custom' && (
           <div className="space-y-3">
@@ -89,7 +90,7 @@ export default function Generator() {
             {Array.from({ length: config.days }, (_, i) => (
               <div key={i}>
                 <p className="mb-1.5 text-sm font-semibold">{t(WEEKDAYS[config.weekdays[i]] ?? `Day ${i + 1}`)}</p>
-                <Chips multiple label={t('Groups for day {n}', { n: i + 1 })} options={named(MUSCLE_GROUPS)} value={config.customDays[i] ?? []} onChange={(v) => { const customDays = [...config.customDays]; customDays[i] = v; set({ customDays }) }} />
+                <Chips multiple label={t('Groups for day {n}', { n: i + 1 })} options={named(MUSCLE_GROUPS).map((g) => ({ ...g, image: <MuscleIcon muscles={musclesIn(g.id)} /> }))} value={config.customDays[i] ?? []} onChange={(v) => { const customDays = [...config.customDays]; customDays[i] = v; set({ customDays }) }} />
               </div>
             ))}
           </div>

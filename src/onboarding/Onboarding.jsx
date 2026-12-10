@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { useAccount } from '../account/account'
 import { EquipmentPicker } from '../components/EquipmentPicker'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { Logo } from '../components/Logo'
@@ -17,7 +18,8 @@ const between = (value, min, max) => Number.isFinite(value) && value >= min && v
 export default function Onboarding() {
   const { state, run } = useStore()
   const t = useT()
-  const [profile, setProfile] = useState(state.profile)
+  const account = useAccount()
+  const [profile, setProfile] = useState(() => ({ ...state.profile, name: state.profile.name || account?.user.firstName || '' }))
   const [tried, setTried] = useState(false)
   const set = (patch) => setProfile((p) => ({ ...p, ...patch }))
   const named = (list) => list.map((o) => ({ ...o, name: t(o.name) }))
@@ -51,6 +53,7 @@ export default function Onboarding() {
       </header>
 
       <section className="card grid gap-3 sm:grid-cols-2">
+        <Field label={t('Your name')} className="sm:col-span-2"><input className="field" autoComplete="given-name" maxLength={40} value={profile.name} onChange={(e) => set({ name: e.target.value })} /></Field>
         <Field label={t('Sex')}><Select value={profile.sex} onChange={(sex) => set({ sex })} options={[{ id: 'male', name: t('Male') }, { id: 'female', name: t('Female') }]} /></Field>
         <div>
           <Field label={t('Date of birth')}><input type="date" className="field" required value={profile.dob} onChange={(e) => set({ dob: e.target.value })} /></Field>

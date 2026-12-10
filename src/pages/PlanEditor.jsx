@@ -14,6 +14,7 @@ import { useT } from '../i18n/i18n'
 import { uid, WEEKDAYS } from '../lib/utils'
 import { replaceExercise, setPlanStatus, startWorkout, updatePlan } from '../store/actions'
 import { useStore } from '../store/store'
+import { MuscleIcon } from '../visuals/MuscleMap'
 
 const column = (title, items, t) => (
   <div className="rounded-xl bg-raised/60 p-3">
@@ -56,7 +57,7 @@ function FocusDialog({ plan, day, onApply, onClose }) {
     >
       <p className="mb-1 text-sm text-muted">{t('Choose up to {n} muscle groups for this day. The exercises change to match. Nothing is saved until you accept.', { n: MAX_FOCUS })}</p>
       <div className="mb-4 mt-3">
-        <Chips multiple label={t('Muscle focus')} options={FOCUS_AREAS.map((a) => ({ id: a.id, name: t(a.name) }))} value={areas} onChange={choose} />
+        <Chips multiple label={t('Muscle focus')} options={FOCUS_AREAS.map((a) => ({ id: a.id, name: t(a.name), image: <MuscleIcon muscles={a.muscles} /> }))} value={areas} onChange={choose} />
       </div>
       {proposal && !proposal.items.length && <Notice title={t('No exercises found')}>{t('Nothing fits these muscles with your equipment and restrictions. Try another group.')}</Notice>}
       {proposal?.items.length > 0 && (

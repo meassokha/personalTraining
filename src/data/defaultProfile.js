@@ -2,6 +2,8 @@ import { DEFAULT_INCREMENTS } from '../engine/progression'
 import { EQUIPMENT_PRESETS } from './equipment'
 
 export const DEFAULT_PROFILE = {
+  // Blank until entered; the Telegram first name is used in the meantime.
+  name: '',
   sex: 'male',
   // Personal details start blank: they are entered in My Profile and stay in the browser.
   dob: '',

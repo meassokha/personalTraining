@@ -35,6 +35,8 @@ export const MUSCLES = Object.fromEntries([
   m('soleus', 'Soleus', 'legs'),
 ])
 
+export const musclesIn = (group) => Object.values(MUSCLES).filter((x) => x.group === group).map((x) => x.id)
+
 export const muscleName = (id) => MUSCLES[id]?.name ?? id
 export const muscleShort = (id) => MUSCLES[id]?.short ?? id
 

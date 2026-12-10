@@ -1,4 +1,5 @@
 import { useT } from '../i18n/i18n'
+import { cx } from '../lib/utils'
 import { MUSCLES, muscleName } from '../data/muscles'
 import { ROLE_COLORS } from './skeleton'
 
@@ -71,6 +72,30 @@ function Side({ label, paths, roles }) {
 }
 
 const ROLE_NAMES = { primary: 'Primary', secondary: 'Secondary', stabilizer: 'Stabilising' }
+
+const LOWER = ['quads', 'hams', 'gluteMax', 'gluteMed', 'gastroc', 'soleus']
+const FROM_BEHIND = ['lats', 'traps', 'rhomboids', 'erectors', 'postDelt', 'gluteMax', 'hams', 'gastroc', 'soleus']
+
+/** A thumbnail of the body with the given muscles lit, seen from the side that shows them. */
+export function MuscleIcon({ muscles, className = 'h-16' }) {
+  const behind = muscles.filter((m) => FROM_BEHIND.includes(m)).length > muscles.length / 2
+  const lower = muscles.every((m) => LOWER.includes(m))
+  return (
+    <svg viewBox={lower ? '40 165 120 225' : '25 0 150 215'} className={cx('w-auto rounded-lg bg-stage', className)} aria-hidden="true">
+      <path d={SILHOUETTE} fill="#2f3850" />
+      {Object.entries(behind ? BACK : FRONT).map(([id, d]) => {
+        const on = muscles.includes(id)
+        const props = { d, fill: on ? ROLE_COLORS.primary : '#55607a', opacity: on ? 1 : 0.5 }
+        return (
+          <g key={id}>
+            <path {...props} />
+            <path {...props} transform="matrix(-1 0 0 1 200 0)" />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
 
 export function MuscleMap({ primary = [], secondary = [], stabilizers = [] }) {
   const t = useT()

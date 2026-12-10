@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { useAccount } from '../account/account'
 import { CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Flame, Moon, Play, Sparkles, Trophy, Weight } from 'lucide-react'
 import { MuscleBanner } from '../components/MuscleBanner'
 import { Recommendations } from '../components/Recommendations'
@@ -26,6 +27,8 @@ export default function Dashboard() {
   const t = useT()
   const navigate = useNavigate()
   const { plans, sessions, profile, activeSession } = state
+  const account = useAccount()
+  const name = profile.name.trim() || account?.user.firstName
   const plan = activePlan(plans)
   const today = todayInfo(plan, sessions)
   const next = nextSession(plan, sessions)
@@ -45,7 +48,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} title={t(greeting())} subtitle={t('Steady, progressive training for muscle and metabolic health.')} />
+      <PageHeader eyebrow={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} title={name ? `${t(greeting())}, ${name}` : t(greeting())} subtitle={t('Steady, progressive training for muscle and metabolic health.')} />
 
       {!state.setupDone && (
         <Notice

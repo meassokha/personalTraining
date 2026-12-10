@@ -88,10 +88,33 @@ export function Select({ value, onChange, options, ...rest }) {
   )
 }
 
-/** Pill buttons for single (value) or multiple (array value) choice. */
+/** Pill buttons for single (value) or multiple (array value) choice. Options with an `image` are shown as picture tiles. */
 export function Chips({ options, value, onChange, multiple = false, label }) {
   const selected = (id) => (multiple ? value.includes(id) : value === id)
   const toggle = (id) => onChange(multiple ? (value.includes(id) ? value.filter((v) => v !== id) : [...value, id]) : id)
+  if (options.some((o) => o.image)) {
+    return (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2" role="group" aria-label={label}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={selected(o.id)}
+            disabled={o.disabled}
+            onClick={() => toggle(o.id)}
+            className={cx(
+              'relative flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center text-xs font-medium transition disabled:opacity-40',
+              selected(o.id) ? 'border-accent bg-accent/15 text-ink' : 'border-line bg-raised/50 text-muted hover:text-ink',
+            )}
+          >
+            {selected(o.id) && <Check size={14} className="absolute top-1.5 right-1.5 text-accent-text" />}
+            <span className="grid h-16 place-items-center">{o.image}</span>
+            <span className="leading-tight">{o.name}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
       {options.map((o) => (

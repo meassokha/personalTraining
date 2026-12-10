@@ -445,6 +445,9 @@ export const screenRows = [
   ['Choose a plan', 'ជ្រើសរើសគម្រោង', '选择套餐'],
   ['VIP: my subscription plan', 'VIP៖ គម្រោងជាវរបស់ខ្ញុំ', 'VIP：我的订阅套餐'],
 
+  ['Your name', 'ឈ្មោះរបស់អ្នក', '你的名字'],
+  ['All', 'ទាំងអស់', '全部'],
+
   // Muscle names (full)
   ['Pectoralis Major', 'សាច់ដុំទ្រូងធំ', '胸大肌'],
   ['Pectoralis Minor', 'សាច់ដុំទ្រូងតូច', '胸小肌'],

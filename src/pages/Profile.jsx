@@ -12,6 +12,7 @@ import { useT } from '../i18n/i18n'
 import { clamp, WEEKDAYS } from '../lib/utils'
 import { updateProfile } from '../store/actions'
 import { useStore } from '../store/store'
+import { MuscleIcon } from '../visuals/MuscleMap'
 
 const Section = ({ id, title, hint, children }) => (
   <section id={id} className="card scroll-mt-4 space-y-4">
@@ -92,6 +93,7 @@ export default function Profile() {
 
       <Section title={t('Body profile')}>
         <div className="grid gap-3 sm:grid-cols-3">
+          <Field label={t('Your name')} className="sm:col-span-3"><input className="field" autoComplete="given-name" maxLength={40} value={profile.name} onChange={(e) => set({ name: e.target.value })} /></Field>
           <Field label={t('Sex')}><Select value={profile.sex} onChange={(sex) => set({ sex })} options={[{ id: 'male', name: t('Male') }, { id: 'female', name: t('Female') }]} /></Field>
           <Field label={t('Date of birth')} hint={stats.age != null ? t('Age {n}', { n: stats.age }) : null}><input type="date" className="field" value={profile.dob} onChange={(e) => set({ dob: e.target.value })} /></Field>
           <Field label={t('Preferred training time')}><input type="time" className="field" value={profile.preferredTime} onChange={(e) => set({ preferredTime: e.target.value })} /></Field>
@@ -112,7 +114,7 @@ export default function Profile() {
         <div><p className="label">{t('Training days per week')}</p><Chips label={t('Days per week')} options={[2, 3, 4, 5, 6].map((d) => ({ id: d, name: String(d) }))} value={profile.daysPerWeek} onChange={(daysPerWeek) => set({ daysPerWeek, weekdays: DEFAULT_WEEKDAYS[daysPerWeek] })} /></div>
         <div><p className="label">{t('Preferred weekdays')}</p><Chips multiple label={t('Preferred weekdays')} options={WEEKDAYS.map((w, i) => ({ id: i, name: t(w.slice(0, 3)) }))} value={profile.weekdays} onChange={(w) => w.length <= 6 && set({ weekdays: [...w].sort((a, b) => a - b), daysPerWeek: clamp(w.length, 2, 6) })} /></div>
         <div><p className="label">{t('Session length')}</p><Chips label={t('Session length')} options={DURATIONS.map((d) => ({ id: d, name: `${d} ${t('min')}` }))} value={profile.duration} onChange={(duration) => set({ duration })} /></div>
-        <div><p className="label">{t('Priority muscle groups')}</p><Chips multiple label={t('Priority muscle groups')} options={named(TARGET_AREAS)} value={profile.targets} onChange={(targets) => set({ targets })} /></div>
+        <div><p className="label">{t('Priority muscle groups')}</p><Chips multiple label={t('Priority muscle groups')} options={named(TARGET_AREAS).map((a) => ({ ...a, image: <MuscleIcon muscles={a.muscles} /> }))} value={profile.targets} onChange={(targets) => set({ targets })} /></div>
       </Section>
 
       <Section id="equipment" title={t('Equipment')} hint={t('Recommendations and replacements only use what you tick here.')}>
